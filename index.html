@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  <title>My Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="background-flower" viewBox="0 0 120 140" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <path fill="#57101b" d="M40 0h40v10H40zM30 10h60v10H30zM20 20h80v10H20zM10 30h100v20H10zM20 50h80v10H20zM30 60h60v10H30zM40 70h40v10H40z"/>
+    <path fill="#a92734" d="M40 0h20v10H40zM30 10h20v10H30zM20 20h20v10H20zM10 30h20v10H10zM20 50h20v10H20zM30 60h20v10H30z"/>
+    <path fill="#d34a43" d="M50 10h10v10H50zM40 20h10v10H40zM30 30h10v10H30zM30 50h10v10H30z"/>
+    <path fill="#b87924" d="M40 30h40v20H40zM50 50h20v10H50z"/>
+    <path fill="#e1ae48" d="M50 30h10v10H50zM70 40h10v10H70z"/>
+    <path fill="#68551c" d="M50 80h20v60H50zM30 100h20v10H30zM20 110h30v10H20zM70 120h20v10H70zM70 130h30v10H70z"/>
+    <path fill="#801827" d="M80 10h10v10H80zM90 20h10v10H90zM90 50h10v10H90zM70 60h20v10H70z"/>
+    <path fill="#a21e2c" d="M40 90h20v10H40zM30 100h20v10H30zM20 110h30v10H20z"/>
+    <path fill="#b78a2c" d="M60 100h10v10H60zM60 110h20v10H60zM60 120h10v10H60z"/>
+    <path fill="#e36b55" d="M40 10h10v10H40zM20 30h10v10H20zM40 60h10v10H40z"/>
+    <path fill="#4a1018" d="M80 30h10v10H80zM80 40h10v10H80zM70 50h10v10H70z"/>
+    <path fill="#d2a13b" d="M40 30h10v10H40zM60 40h10v10H60zM70 100h10v10H70z"/>
+    <path fill="#8d2428" d="M50 90h10v10H50zM40 100h10v10H40zM30 110h10v10H30z"/>
+    <rect class="moving-pixel pixel-one" x="30" y="20" width="10" height="10" fill="#f06455"/>
+    <rect class="moving-pixel pixel-two" x="80" y="30" width="10" height="10" fill="#e6b24a"/>
+    <rect class="moving-pixel pixel-three" x="10" y="50" width="10" height="10" fill="#e84348"/>
+    <rect class="moving-pixel pixel-four" x="90" y="50" width="10" height="10" fill="#f06455"/>
+    <rect class="moving-pixel pixel-five" x="40" y="70" width="10" height="10" fill="#d58c2d"/>
+    <rect class="moving-pixel pixel-six" x="70" y="110" width="10" height="10" fill="#b58a2c"/>
+  </svg>
+  <div class="container">
+    <h1>My Planner</h1>
+
+    <nav class="tabs" aria-label="Planner sections">
+      <button class="tab-button active" id="checklist-tab" type="button" role="tab" aria-selected="true" aria-controls="checklist-panel">Checklist</button>
+      <button class="tab-button" id="flashcards-tab" type="button" role="tab" aria-selected="false" aria-controls="flashcards-panel">Vocabulary</button>
+    </nav>
+
+    <section id="checklist-panel" role="tabpanel" aria-labelledby="checklist-tab">
+      <h2>My Checklist</h2>
+      <form id="section-form" class="section-form">
+        <label for="section-name">Create a section</label>
+        <div class="input-group">
+          <input type="text" id="section-name" placeholder="e.g. Work or Study" required>
+          <button type="submit">Create section</button>
+        </div>
+        <p id="section-message" class="form-message" aria-live="polite"></p>
+      </form>
+
+      <div class="input-group">
+        <input type="text" id="task-input" placeholder="What do you want to do?" aria-label="Task">
+        <select id="section-select" aria-label="Task section"></select>
+        <button id="add-btn" type="button">Add</button>
+      </div>
+      <div id="task-list" class="task-sections"></div>
+    </section>
+
+    <section id="flashcards-panel" role="tabpanel" aria-labelledby="flashcards-tab" hidden>
+      <h2>Vocabulary flashcards</h2>
+      <p class="section-description">Create cards and review them with spaced repetition. Your cards are saved in this browser.</p>
+
+      <form id="folder-form" class="folder-form">
+        <label for="folder-name">Create a word folder</label>
+        <div class="input-group">
+          <input type="text" id="folder-name" placeholder="e.g. Travel" required>
+          <button type="submit">Create folder</button>
+        </div>
+        <p id="folder-message" class="form-message" aria-live="polite"></p>
+      </form>
+
+      <form id="flashcard-form">
+        <label for="card-folder">Save in folder</label>
+        <select id="card-folder" aria-label="Save flashcard in folder"></select>
+        <label for="card-front">Word or question</label>
+        <input type="text" id="card-front" placeholder="e.g. Bonjour" required>
+        <label for="card-back">Translation or answer</label>
+        <textarea id="card-back" rows="3" placeholder="se.g. Hello" required></textarea>
+        <button type="submit">Create flashcard</button>
+      </form>
+
+      <div class="folder-filter">
+        <label for="folder-filter-select">Study and show</label>
+        <select id="folder-filter-select" aria-label="Filter by folder"></select>
+      </div>
+
+      <div class="study-heading">
+        <h3>Study</h3>
+        <span id="due-count" class="due-count"></span>
+      </div>
+      <div id="study-card" class="study-card" aria-live="polite">
+        <p id="study-prompt" class="study-prompt"></p>
+        <p id="study-answer" class="study-answer" hidden></p>
+        <button id="show-answer-btn" type="button" hidden>Show answer</button>
+        <div id="rating-buttons" class="rating-buttons" hidden>
+          <button type="button" data-rating="again" class="rating-again">Again</button>
+          <button type="button" data-rating="hard" class="rating-hard">Hard</button>
+          <button type="button" data-rating="good" class="rating-good">Good</button>
+          <button type="button" data-rating="easy" class="rating-easy">Easy</button>
+        </div>
+      </div>
+
+      <div class="study-heading card-list-heading">
+        <h3>Your cards</h3>
+        <span id="card-total" class="due-count"></span>
+      </div>
+      <ul id="flashcard-list" class="flashcard-list"></ul>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+<link rel="manifest" href="manifest.json">
+</html>
