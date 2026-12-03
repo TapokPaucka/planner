@@ -5,6 +5,10 @@ const taskList = document.getElementById('task-list');
 const sectionForm = document.getElementById('section-form');
 const sectionNameInput = document.getElementById('section-name');
 const sectionMessage = document.getElementById('section-message');
+const createWordsTab = document.getElementById('create-words-tab');
+const studyWordsTab = document.getElementById('study-words-tab');
+const createWordsPanel = document.getElementById('create-words-panel');
+const studyWordsPanel = document.getElementById('study-words-panel');
 
 const checklistTab = document.getElementById('checklist-tab');
 const flashcardsTab = document.getElementById('flashcards-tab');
@@ -25,6 +29,7 @@ const studyAnswer = document.getElementById('study-answer');
 const showAnswerBtn = document.getElementById('show-answer-btn');
 const ratingButtons = document.getElementById('rating-buttons');
 const flashcardList = document.getElementById('flashcard-list');
+const folderProgressList = document.getElementById('folder-progress-list');
 
 const storageKey = 'planner-vocabulary-cards';
 const folderStorageKey = 'planner-vocabulary-folders';
@@ -48,6 +53,19 @@ function setActiveTab(tab) {
 
 checklistTab.addEventListener('click', () => setActiveTab('checklist'));
 flashcardsTab.addEventListener('click', () => setActiveTab('flashcards'));
+
+function setVocabularyView(view) {
+  const showStudy = view === 'study';
+  createWordsTab.classList.toggle('active', !showStudy);
+  studyWordsTab.classList.toggle('active', showStudy);
+  createWordsTab.setAttribute('aria-selected', String(!showStudy));
+  studyWordsTab.setAttribute('aria-selected', String(showStudy));
+  createWordsPanel.hidden = showStudy;
+  studyWordsPanel.hidden = !showStudy;
+}
+
+createWordsTab.addEventListener('click', () => setVocabularyView('create'));
+studyWordsTab.addEventListener('click', () => setVocabularyView('study'));
 
 function addTask() {
   const text = taskInput.value.trim();
@@ -162,6 +180,7 @@ function renderTaskSections() {
       const taskLeft = document.createElement('div');
       const checkbox = document.createElement('input');
       const taskText = document.createElement('span');
+      const deleteButton = document.createElement('button');
 
       item.className = 'task-item';
       taskLeft.className = 'task-left';
@@ -171,14 +190,28 @@ function renderTaskSections() {
       taskText.className = 'task-text';
       taskText.textContent = task.text;
       taskText.classList.toggle('completed', task.completed);
+      deleteButton.type = 'button';
+      deleteButton.className = 'delete-task-btn';
+      deleteButton.textContent = 'Delete';
+      deleteButton.hidden = !task.completed;
+      deleteButton.setAttribute('aria-label', `Delete completed task: ${task.text}`);
       checkbox.addEventListener('change', () => {
         task.completed = checkbox.checked;
         taskText.classList.toggle('completed', task.completed);
+        deleteButton.hidden = !task.completed;
         saveTasks();
+      });
+      deleteButton.addEventListener('click', () => {
+        if (!task.completed) return;
+        const taskIndex = tasks.findIndex((item) => item.id === task.id);
+        if (taskIndex === -1) return;
+        tasks.splice(taskIndex, 1);
+        saveTasks();
+        renderTaskSections();
       });
 
       taskLeft.append(checkbox, taskText);
-      item.appendChild(taskLeft);
+      item.append(taskLeft, deleteButton);
       list.appendChild(item);
     });
 
@@ -219,7 +252,7 @@ function saveFolders() {
 
 function renderFolderSelects() {
   const selectedCardFolder = cardFolderSelect.value;
-  const selectedFilter = folderFilterSelect.value || 'all';
+  const selectedFilter = folderFilterSelect.options.length ? folderFilterSelect.value : 'all';
   cardFolderSelect.replaceChildren();
   folderFilterSelect.replaceChildren();
 
@@ -262,7 +295,62 @@ function renderFolderSelects() {
 function getVisibleCards() {
   const selectedFolder = folderFilterSelect.value;
   if (selectedFolder === 'all') return cards;
-  return cards.filter((card) => (card.folderId || '') === selectedFolder);
+  return cards.filter((card) => getCardFolderId(card) === selectedFolder);
+}
+
+function getCardFolderId(card) {
+  return folders.some((folder) => folder.id === card.folderId) ? card.folderId : '';
+}
+
+function getTodayKey() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function renderFolderProgress() {
+  folderProgressList.replaceChildren();
+  const today = getTodayKey();
+  const progressFolders = folders.map((folder) => ({
+    id: folder.id,
+    name: folder.name
+  }));
+  const hasUnfiledCards = cards.some((card) => !folders.some((folder) => folder.id === card.folderId));
+  if (hasUnfiledCards) progressFolders.push({ id: '', name: 'Unfiled' });
+
+  if (!progressFolders.length) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'empty-list';
+    emptyMessage.textContent = 'Create a folder and add words to track study progress.';
+    folderProgressList.appendChild(emptyMessage);
+    return;
+  }
+
+  progressFolders.forEach((folder) => {
+    const folderCards = cards.filter((card) => getCardFolderId(card) === folder.id);
+    const reviewed = folderCards.filter((card) => card.reviewedOn === today).length;
+    const due = folderCards.filter((card) => card.due <= Date.now()).length;
+    const total = reviewed + due;
+    const percent = total ? Math.round((reviewed / total) * 100) : 0;
+    const row = document.createElement('div');
+    const label = document.createElement('label');
+    const progress = document.createElement('progress');
+    const summary = document.createElement('span');
+
+    row.className = 'folder-progress-item';
+    progress.max = 100;
+    progress.value = percent;
+    progress.setAttribute('aria-label', `${folder.name} daily study progress`);
+    label.textContent = folder.name;
+    summary.className = 'progress-summary';
+    summary.textContent = total
+      ? `${reviewed} of ${total} due words studied today (${percent}%)`
+      : `${folderCards.length} words · none due today`;
+    row.append(label, progress, summary);
+    folderProgressList.appendChild(row);
+  });
 }
 
 function getDueCards() {
@@ -293,11 +381,10 @@ function renderStudyCard() {
 }
 
 function renderCardList() {
-  const visibleCards = getVisibleCards();
   flashcardList.replaceChildren();
-  cardTotal.textContent = `${visibleCards.length} cards`;
+  cardTotal.textContent = `${cards.length} cards`;
 
-  if (!visibleCards.length) {
+  if (!cards.length) {
     const emptyItem = document.createElement('li');
     emptyItem.className = 'empty-list';
     emptyItem.textContent = 'No cards in this folder yet.';
@@ -305,7 +392,7 @@ function renderCardList() {
     return;
   }
 
-  visibleCards.forEach((card) => {
+  cards.forEach((card) => {
     const item = document.createElement('li');
     const textContainer = document.createElement('div');
     const front = document.createElement('span');
@@ -331,6 +418,7 @@ function renderCardList() {
       cards.splice(cardIndex, 1);
       saveCards();
       renderCardList();
+      renderFolderProgress();
       renderStudyCard();
     });
 
@@ -357,15 +445,14 @@ folderForm.addEventListener('submit', (event) => {
   saveFolders();
   renderFolderSelects();
   cardFolderSelect.value = folder.id;
-  folderFilterSelect.value = folder.id;
   folderMessage.textContent = '';
   folderForm.reset();
+  renderFolderProgress();
   renderCardList();
   renderStudyCard();
 });
 
 folderFilterSelect.addEventListener('change', () => {
-  renderCardList();
   renderStudyCard();
 });
 
@@ -375,6 +462,7 @@ flashcardForm.addEventListener('submit', (event) => {
   const back = cardBackInput.value.trim();
   if (!front || !back) return;
 
+  const selectedFolder = cardFolderSelect.value;
   cards.push({
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     front,
@@ -387,6 +475,8 @@ flashcardForm.addEventListener('submit', (event) => {
   });
   saveCards();
   flashcardForm.reset();
+  cardFolderSelect.value = selectedFolder;
+  renderFolderProgress();
   renderCardList();
   renderStudyCard();
 });
@@ -428,8 +518,10 @@ ratingButtons.addEventListener('click', (event) => {
     return;
   }
 
+  card.reviewedOn = getTodayKey();
   card.due = Date.now() + card.interval * 24 * 60 * 60 * 1000;
   saveCards();
+  renderFolderProgress();
   renderStudyCard();
   renderCardList();
 });
@@ -437,5 +529,6 @@ ratingButtons.addEventListener('click', (event) => {
 renderSectionSelect();
 renderTaskSections();
 renderFolderSelects();
+renderFolderProgress();
 renderCardList();
 renderStudyCard();

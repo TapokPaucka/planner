@@ -58,51 +58,65 @@
       <h2>Vocabulary flashcards</h2>
       <p class="section-description">Create cards and review them with spaced repetition. Your cards are saved in this browser.</p>
 
-      <form id="folder-form" class="folder-form">
-        <label for="folder-name">Create a word folder</label>
-        <div class="input-group">
-          <input type="text" id="folder-name" placeholder="e.g. Travel" required>
-          <button type="submit">Create folder</button>
+      <nav class="tabs vocabulary-tabs" aria-label="Vocabulary tools">
+        <button class="tab-button active" id="create-words-tab" type="button" role="tab" aria-selected="true" aria-controls="create-words-panel">Create words</button>
+        <button class="tab-button" id="study-words-tab" type="button" role="tab" aria-selected="false" aria-controls="study-words-panel">Study words</button>
+      </nav>
+
+      <section id="create-words-panel" role="tabpanel" aria-labelledby="create-words-tab">
+        <form id="folder-form" class="folder-form">
+          <label for="folder-name">Create a word folder</label>
+          <div class="input-group">
+            <input type="text" id="folder-name" placeholder="e.g. Travel" required>
+            <button type="submit">Create folder</button>
+          </div>
+          <p id="folder-message" class="form-message" aria-live="polite"></p>
+        </form>
+
+        <form id="flashcard-form">
+          <label for="card-folder">Save in folder</label>
+          <select id="card-folder" aria-label="Save flashcard in folder"></select>
+          <label for="card-front">Word or question</label>
+          <input type="text" id="card-front" placeholder="e.g. Bonjour" required>
+          <label for="card-back">Translation or answer</label>
+          <textarea id="card-back" rows="3" placeholder="e.g. Hello" required></textarea>
+          <button type="submit">Create flashcard</button>
+        </form>
+
+        <div class="study-heading card-list-heading">
+          <h3>Your cards</h3>
+          <span id="card-total" class="due-count"></span>
         </div>
-        <p id="folder-message" class="form-message" aria-live="polite"></p>
-      </form>
+        <ul id="flashcard-list" class="flashcard-list"></ul>
+      </section>
 
-      <form id="flashcard-form">
-        <label for="card-folder">Save in folder</label>
-        <select id="card-folder" aria-label="Save flashcard in folder"></select>
-        <label for="card-front">Word or question</label>
-        <input type="text" id="card-front" placeholder="e.g. Bonjour" required>
-        <label for="card-back">Translation or answer</label>
-        <textarea id="card-back" rows="3" placeholder="se.g. Hello" required></textarea>
-        <button type="submit">Create flashcard</button>
-      </form>
-
-      <div class="folder-filter">
-        <label for="folder-filter-select">Study and show</label>
-        <select id="folder-filter-select" aria-label="Filter by folder"></select>
-      </div>
-
-      <div class="study-heading">
-        <h3>Study</h3>
-        <span id="due-count" class="due-count"></span>
-      </div>
-      <div id="study-card" class="study-card" aria-live="polite">
-        <p id="study-prompt" class="study-prompt"></p>
-        <p id="study-answer" class="study-answer" hidden></p>
-        <button id="show-answer-btn" type="button" hidden>Show answer</button>
-        <div id="rating-buttons" class="rating-buttons" hidden>
-          <button type="button" data-rating="again" class="rating-again">Again</button>
-          <button type="button" data-rating="hard" class="rating-hard">Hard</button>
-          <button type="button" data-rating="good" class="rating-good">Good</button>
-          <button type="button" data-rating="easy" class="rating-easy">Easy</button>
+      <section id="study-words-panel" role="tabpanel" aria-labelledby="study-words-tab" hidden>
+        <div class="study-heading">
+          <h3>Daily folder progress</h3>
         </div>
-      </div>
+        <div id="folder-progress-list" class="folder-progress-list" aria-live="polite"></div>
 
-      <div class="study-heading card-list-heading">
-        <h3>Your cards</h3>
-        <span id="card-total" class="due-count"></span>
-      </div>
-      <ul id="flashcard-list" class="flashcard-list"></ul>
+        <div class="folder-filter">
+          <label for="folder-filter-select">Study folder</label>
+          <select id="folder-filter-select" aria-label="Study folder"></select>
+        </div>
+
+        <div class="study-heading">
+          <h3>Study</h3>
+          <span id="due-count" class="due-count"></span>
+        </div>
+        <div id="study-card" class="study-card" aria-live="polite">
+          <p id="study-prompt" class="study-prompt"></p>
+          <p id="study-answer" class="study-answer" hidden></p>
+          <button id="show-answer-btn" type="button" hidden>Show answer</button>
+          <div id="rating-buttons" class="rating-buttons" hidden>
+            <button type="button" data-rating="again" class="rating-again">Again</button>
+            <button type="button" data-rating="hard" class="rating-hard">Hard</button>
+            <button type="button" data-rating="good" class="rating-good">Good</button>
+            <button type="button" data-rating="easy" class="rating-easy">Easy</button>
+          </div>
+        </div>
+      </section>
     </section>
   </div>
 

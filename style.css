@@ -129,6 +129,10 @@ h3 {
   color: #fff;
 }
 
+.vocabulary-tabs {
+  margin-bottom: 20px;
+}
+
 .input-group {
   display: flex;
   gap: 8px;
@@ -202,6 +206,13 @@ li {
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.delete-task-btn {
+  flex: none;
+  padding: 6px 10px;
+  background: #514040;
+  font-size: 0.85rem;
 }
 
 .task-text,
@@ -301,6 +312,52 @@ button:disabled {
 
 .folder-filter label {
   font-weight: 600;
+}
+
+.folder-progress-list {
+  display: grid;
+  gap: 12px;
+}
+
+.folder-progress-item {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #674747;
+  border-radius: 8px;
+  background: rgba(48, 35, 35, 0.65);
+}
+
+.folder-progress-item label {
+  font-weight: 600;
+}
+
+.folder-progress-item progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid #674747;
+  border-radius: 8px;
+  background: #1b1416;
+  accent-color: #b87924;
+}
+
+.folder-progress-item progress::-webkit-progress-bar {
+  background: #1b1416;
+}
+
+.folder-progress-item progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #8b1825, #c17a27);
+}
+
+.folder-progress-item progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #8b1825, #c17a27);
+}
+
+.progress-summary {
+  color: #c1b4b4;
+  font-size: 0.82rem;
 }
 
 #flashcard-form button {
